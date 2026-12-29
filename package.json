@@ -1,0 +1,13 @@
+{
+  "name": "codepath-albanian",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Interactive coding lessons in Albanian with an in-browser editor and automatic tests.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1"
+  }
+}
