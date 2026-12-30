@@ -4,7 +4,7 @@
 
 ![JavaScript](https://img.shields.io/badge/JavaScript-14161a?style=flat-square)
 ![Python in the browser](https://img.shields.io/badge/Python-Pyodide-2a6bdb?style=flat-square)
-![Tests](https://img.shields.io/badge/browser_tests-17-14161a?style=flat-square)
+![Tests](https://img.shields.io/badge/browser_tests-18-14161a?style=flat-square)
 
 **[Open the live app](https://shehunida07.github.io/codepath-albanian/)** (in Albanian) · **[Read the case study](https://shehunida07.github.io/work/codepath.html)**
 
@@ -50,12 +50,11 @@ npm test
 
 ## Limits
 
-- The lesson page has a tutor box. Its AI replies work only when the app runs inside Claude. On the public site it shows the lesson's built-in explanation or hint instead, and says so.
 - Progress stays in one browser.
 
 ## My role
 
-I directed the concept and the product. The lessons, interface and code were built with AI assistance (Claude).
+I directed the concept and the product.
 
 An independent student project, not affiliated with CodePath.org.
 

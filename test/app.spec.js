@@ -32,6 +32,15 @@ test("an endless loop is stopped instead of freezing the page", async ({ page })
   await expect(page.locator("#out")).toContainText("Koha mbaroi");
 });
 
+test("extra help answers every button", async ({ page }) => {
+  await page.goto(`${APP}#${LESSONS[0]}`);
+  for (const button of await page.locator("#extraHelp [data-ask]").all()) {
+    await page.locator("#tOut").evaluate((el) => { el.textContent = ""; });
+    await button.click();
+    await expect(page.locator("#tOut")).not.toBeEmpty();
+  }
+});
+
 test("quiz answers are explained and scored", async ({ page }) => {
   await page.goto(`${APP}#teste`);
   await page.locator("[data-q='js']").click();

@@ -196,11 +196,7 @@ const KEY='codepath-v1';
 const blank=()=>({done:{},xp:0,quiz:{},days:[],code:{},log:[],fails:{},prof:{name:'',lvl:'fillestar',style:'shembuj',goal:'Të ndërtoj faqen time të parë'}});
 let S=blank();
 try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r)S=Object.assign(blank(),r,{prof:Object.assign(blank().prof,r.prof||{})})}catch(e){}
-let dbRef=null,dbBusy=false,dbAgain=false,saveT=0;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}clearTimeout(saveT);saveT=setTimeout(pushDb,900);$('#xpChip').textContent=S.xp+' XP · Niveli '+lvl()}
-async function pushDb(){if(!dbRef)return;if(dbBusy){dbAgain=true;return}dbBusy=true;try{await dbRef.set(JSON.parse(JSON.stringify(S)))}catch(e){if(e&&e.code==='invalid_argument'){dbRef=null;setSync('Progresi ruhet në këtë shfletues.')}}dbBusy=false;if(dbAgain){dbAgain=false;pushDb()}}
-function setSync(t){$('#sync').textContent=t}
-function merge(a,b){const m=blank();m.done=Object.assign({},a.done,b.done);m.xp=Math.max(a.xp||0,b.xp||0);m.quiz=Object.assign({},a.quiz);for(const k in b.quiz)m.quiz[k]=Math.max(m.quiz[k]||0,b.quiz[k]);m.days=[...new Set([...(a.days||[]),...(b.days||[])])].sort();m.code=Object.assign({},a.code,b.code);m.log=[...(a.log||[]),...(b.log||[])].sort((x,y)=>y.t-x.t).filter((x,i,arr)=>i===0||x.t!==arr[i-1].t).slice(0,40);m.fails=Object.assign({},a.fails,b.fails);m.prof=Object.assign(m.prof,a.prof||{},b.prof&&b.prof.name?b.prof:{});return m}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}$('#xpChip').textContent=S.xp+' XP · Niveli '+lvl()}
 const lvl=()=>Math.floor(S.xp/200)+1;
 function streak(s){const set=new Set(s.days);let n=0;const d=new Date();for(;;){const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(set.has(k)){n++;d.setDate(d.getDate()-1)}else if(n===0&&k===today()){d.setDate(d.getDate()-1)}else break}return n}
 function act(what,xp){if(!S.days.includes(today()))S.days.push(today());S.xp+=xp;S.log.unshift({t:Date.now(),w:what,x:xp});S.log=S.log.slice(0,40);save()}
@@ -228,7 +224,7 @@ function home(){
  </div></section>
  <section class="band" style="padding-top:0"><div class="wrap"><h2>Tri linja, një destinacion</h2><div class="grid3">${Object.keys(T).map(k=>{const n=nextL(k),p=pct(k);return `<div class="track" style="--c:${T[k].c}"><span class="tag" style="--c:${T[k].c};--tc:${T[k].tc}">${T[k].line}</span><h3>${T[k].name}</h3><p class="muted" style="margin:0">${T[k].desc}</p><div class="meter" style="--c:${T[k].c}"><i style="width:${p}%"></i></div><span class="small">${p}% e përfunduar · ${L.filter(l=>l.t===k).length} mësime</span><a class="btn ghost" href="#${n?n.id:L.find(l=>l.t===k).id}">${n?(p?'Vazhdo':'Fillo linjën'):'Rishiko'}</a></div>`}).join('')}</div></div></section>
  <section class="band" style="background:var(--card)"><div class="wrap"><h2>Si mëson në CodePath</h2><div class="steps">
- ${[['Lexo','Teori e shkurtër me shembuj kodi të gatshëm.','M4 6h16M4 12h16M4 18h10'],['Shkruaj','Editor i integruar: JavaScript, Python dhe HTML ekzekutohen këtu.','M8 7l-5 5 5 5M16 7l5 5-5 5'],['Testo','Teste automatike të tregojnë çfarë kalon dhe çfarë jo.','M4 12l5 5L20 6'],['Kupto','Tutori shpjegon sipas nivelit dhe stilit tënd të të mësuarit.','M12 3a7 7 0 0 1 4 12.7V19H8v-3.3A7 7 0 0 1 12 3zM9 22h6']].map(x=>`<div class="step" style="background:var(--bg)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${x[2]}"/></svg><h3>${x[0]}</h3><p class="muted" style="margin:0">${x[1]}</p></div>`).join('')}
+ ${[['Lexo','Teori e shkurtër me shembuj kodi të gatshëm.','M4 6h16M4 12h16M4 18h10'],['Shkruaj','Editor i integruar: JavaScript, Python dhe HTML ekzekutohen këtu.','M8 7l-5 5 5 5M16 7l5 5-5 5'],['Testo','Teste automatike të tregojnë çfarë kalon dhe çfarë jo.','M4 12l5 5L20 6'],['Kupto','Shpjegime sipas nivelit dhe stilit tënd të të mësuarit.','M12 3a7 7 0 0 1 4 12.7V19H8v-3.3A7 7 0 0 1 12 3zM9 22h6']].map(x=>`<div class="step" style="background:var(--bg)"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${x[2]}"/></svg><h3>${x[0]}</h3><p class="muted" style="margin:0">${x[1]}</p></div>`).join('')}
  </div></div></section>
  <section class="band"><div class="wrap"><h2>Rekomanduar për ty</h2>${recs()}</div></section>`}
 function recs(){
@@ -240,7 +236,7 @@ function recs(){
  if(!out.length)out.push('<p>Ke përfunduar gjithçka. Provo testin e përzier për të mbajtur njohuritë të freskëta.</p>');
  return out.join('')}
 
-function courses(){return `<section class="band"><div class="wrap"><h1>Kurset</h1><p class="muted">${L.length} mësime në tri linja. Çdo mësim ka teori, shembull, ushtrim me teste dhe tutor.</p><div class="grid3" style="margin-top:20px">${Object.keys(T).map(k=>`<div class="track" style="--c:${T[k].c}"><h2 style="margin:0">${T[k].name}</h2><div class="meter" style="--c:${T[k].c}"><i style="width:${pct(k)}%"></i></div>${L.filter(l=>l.t===k).map(l=>`<a class="lrow" href="#${l.id}"><span class="dot ${S.done[l.id]?'done':''}" style="--c:${T[k].c}"></span><span><b>${esc(l.title)}</b><br><span class="muted small">${l.min} min${S.done[l.id]?' · përfunduar':''}</span></span><span aria-hidden="true">›</span></a>`).join('')}</div>`).join('')}</div></div></section>`}
+function courses(){return `<section class="band"><div class="wrap"><h1>Kurset</h1><p class="muted">${L.length} mësime në tri linja. Çdo mësim ka teori, shembull, ushtrim me teste dhe ndihmë.</p><div class="grid3" style="margin-top:20px">${Object.keys(T).map(k=>`<div class="track" style="--c:${T[k].c}"><h2 style="margin:0">${T[k].name}</h2><div class="meter" style="--c:${T[k].c}"><i style="width:${pct(k)}%"></i></div>${L.filter(l=>l.t===k).map(l=>`<a class="lrow" href="#${l.id}"><span class="dot ${S.done[l.id]?'done':''}" style="--c:${T[k].c}"></span><span><b>${esc(l.title)}</b><br><span class="muted small">${l.min} min${S.done[l.id]?' · përfunduar':''}</span></span><span aria-hidden="true">›</span></a>`).join('')}</div>`).join('')}</div></div></section>`}
 
 let cur=null,runner=null;
 function lesson(l){
@@ -263,9 +259,8 @@ function lesson(l){
   <div class="row"><button class="btn" id="bCheck">Kontrollo zgjidhjen</button>${k!=='web'?'<button class="btn ghost" id="bRun">Ekzekuto</button>':''}<button class="btn ghost" id="bHint">Ndihmë</button><button class="btn ghost" id="bReset">Rivendos</button></div>
   ${k==='web'?'<iframe class="pv" id="pv" sandbox="allow-same-origin" title="Pamja e faqes"></iframe>':''}
   <div class="out" id="out"></div>
-  <div class="panel" id="tutor" style="margin-top:16px"><h3>Tutori yt</h3><p class="small muted" style="margin-top:0">Pyet çfarëdo për këtë mësim. Tutori sheh kodin tënd, nivelin dhe stilin që ke zgjedhur.</p>
-   <div class="row" style="margin-top:0"><button class="btn ghost" data-ask="explain">Shpjegoje ndryshe</button><button class="btn ghost" data-ask="debug">Pse nuk kalon kodi im?</button><button class="btn ghost" data-ask="extra">Më jep një ushtrim shtesë</button></div>
-   <form class="ask" id="askF"><input id="askI" placeholder="P.sh. çfarë bën return?" aria-label="Pyetja jote"><button class="btn">Pyet</button></form>
+  <div class="panel" id="extraHelp" style="margin-top:16px"><h3>Ndihmë shtesë</h3><p class="small muted" style="margin-top:0">Zgjidh çfarë të duhet për këtë mësim.</p>
+   <div class="row" style="margin-top:0"><button class="btn ghost" data-ask="explain">Shpjegoje ndryshe</button><button class="btn ghost" data-ask="hint">Më jep një sugjerim</button><button class="btn ghost" data-ask="extra">Më jep një ushtrim shtesë</button></div>
    <div class="tutor-out" id="tOut"></div></div>
  </div></div>
  <div class="pager">${prev?`<a class="btn ghost" href="#${prev.id}">‹ ${esc(prev.s)}</a>`:'<span></span>'}${next?`<a class="btn ghost" href="#${next.id}">${esc(next.s)} ›</a>`:`<a class="btn ghost" href="#teste">Testi i ${T[k].name} ›</a>`}</div>
@@ -311,20 +306,11 @@ async function execute(l,mode){
  try{const tests=mode==='check'?l.tests:[];const r=l.t==='js'?await runJS(code,tests):l.t==='py'?await runPy(code,tests):await runWeb(code,l.tests);showOut(l,r,l.t==='web'?'check':mode)}
  catch(e){o.innerHTML=`<div class="banner bad">${esc(e.message||'Nuk u ekzekutua')}. Kontrollo lidhjen me internetin dhe provo sërish.</div>`}}
 
-/* ---------- TUTOR (Claude) ---------- */
-let sampleP=null,tAbort=null;
-function getSample(){if(!sampleP)sampleP=(window.claude&&claude.use)?claude.use('sample').catch(()=>null):Promise.resolve(null);return sampleP}
-function md(t){let h=esc(t);h=h.replace(/```[a-z]*\n?([\s\S]*?)```/g,(m,c)=>`<pre><code>${c}</code></pre>`);h=h.replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');return h.split(/\n{2,}/).map(p=>p.startsWith('<pre>')?p:`<p>${p.replace(/\n/g,'<br>')}</p>`).join('')}
-async function tutor(l,kind,q){
- const out=$('#tOut');const lvlName={fillestar:'fillestar i plotë',mesatar:'mesatar',avancuar:'i avancuar'}[S.prof.lvl];const st={shembuj:'me shembuj kodi të shkurtër',analogji:'me analogji nga jeta e përditshme',hapa:'hap pas hapi, me lista të numëruara'}[S.prof.style];
- const last=cur&&cur.last&&cur.last.res?cur.last.res.map((x,i)=>`${x.ok?'KALOI':'DËSHTOI'}: ${l.tests[i].c||l.tests[i].l}${x.ok?'':' (u mor '+x.got+')'}`).join('\n'):(cur&&cur.last&&cur.last.fatal?'Gabim: '+cur.last.fatal:'Ende pa u kontrolluar.');
- const ask={explain:'Shpjegoma konceptin e këtij mësimi ndryshe nga teoria, përshtatur me mua.',debug:'Shiko kodin tim dhe rezultatet e testeve. Më thuaj pse nuk kalon dhe më jep një sugjerim që më çon te zgjidhja, pa ma dhënë zgjidhjen e plotë.',extra:'Më jep një ushtrim të ri të ngjashëm, pak më sfidues, me përshkrim dhe 2-3 shembuj hyrje/dalje, pa zgjidhje.'}[kind]||q;
- const prompt=`Je tutor programimi në platformën CodePath. Përgjigju VETËM në shqip, ngrohtë dhe qartë, maksimum 180 fjalë. Përdor markdown të thjeshtë (**bold**, \`kod\`, blloqe \`\`\`).\nNxënësi${S.prof.name?' quhet '+S.prof.name+' dhe':''} është në nivel ${lvlName}; mëson më mirë ${st}. Qëllimi i tij: ${S.prof.goal||'—'}. Ka përfunduar ${Object.keys(S.done).length}/${L.length} mësime.\nMësimi: ${l.title} (${T[l.t].name}).\nTeoria: ${l.th.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ')}\nUshtrimi: ${l.task.replace(/<[^>]+>/g,'')}\nKodi i nxënësit:\n\`\`\`\n${$('#ed').value}\n\`\`\`\nRezultatet e testeve:\n${last}\n\nKërkesa: ${ask}`;
- const sample=await getSample();
- if(!sample){out.innerHTML=`<div class="banner info">Tutori AI nuk është i disponueshëm në këtë pamje, ndaj po shfaq shpjegimin e integruar.</div>`+(kind==='debug'?`<p><b>Sugjerim:</b> ${esc(l.hint)}</p>`:kind==='extra'?`<p>Provo një variant: ndrysho ushtrimin që të punojë me hyrje të tjera dhe shkruaj vetë 3 teste me ${l.t==='py'?'print()':'console.log()'}.</p>`:persText(l));return}
- if(tAbort)tAbort.abort();tAbort=new AbortController();out.innerHTML='<p class="muted">Tutori po mendon…</p>';
- try{const r=await sample(prompt,{signal:tAbort.signal,modelTier:'quick',cache:false,onText:({text})=>{out.innerHTML=md(text)}});out.innerHTML=md(r.text)}
- catch(e){if(e&&e.name==='AbortError')return;out.innerHTML=`<div class="banner bad">${e&&e.code==='rate_limited'?'Shumë pyetje njëherësh — prit pak dhe provo sërish.':e&&e.code==='not_granted'?'Tutori nuk u lejua. Mund të përdorësh shpjegimin e personalizuar më lart.':'Tutori nuk u përgjigj. Provo sërish.'}</div>`}}
+/* ---------- EXTRA HELP ---------- */
+function extraHelp(l,kind){
+ $('#tOut').innerHTML=kind==='hint'?`<p><b>Sugjerim:</b> ${esc(l.hint)}</p>`
+  :kind==='extra'?`<p>Provo një variant: ndrysho ushtrimin që të punojë me hyrje të tjera dhe shkruaj vetë 3 teste${l.t==='web'?'':' me '+(l.t==='py'?'print()':'console.log()')}.</p>`
+  :persText(l)}
 
 function bindLesson(l){
  cur={l,last:null};const ed=$('#ed');let dt=0;
@@ -336,8 +322,7 @@ function bindLesson(l){
  if(l.t==='web')$('#pv').srcdoc=ed.value;
  const seg=(id,key)=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S.prof[key]=b.dataset.v;save();$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('#persOut').innerHTML=persText(l)};
  seg('#segL','lvl');seg('#segS','style');
- $('#tutor').addEventListener('click',e=>{const b=e.target.closest('[data-ask]');if(b)tutor(l,b.dataset.ask)});
- $('#askF').onsubmit=e=>{e.preventDefault();const q=$('#askI').value.trim();if(q)tutor(l,'q',q)}}
+ $('#extraHelp').addEventListener('click',e=>{const b=e.target.closest('[data-ask]');if(b)extraHelp(l,b.dataset.ask)})}
 
 /* ---------- QUIZ ---------- */
 let qz=null;
@@ -358,7 +343,7 @@ function progress(){
  <h2 style="margin-top:36px">Sipas linjës</h2>${Object.keys(T).map(k=>`<div style="display:grid;grid-template-columns:minmax(90px,140px) minmax(0,1fr) 52px;gap:12px;align-items:center;margin:10px 0"><b>${T[k].name}</b><div class="meter" style="--c:${T[k].c};height:14px;border-radius:7px"><i style="width:${pct(k)}%"></i></div><span class="mono" style="text-align:right">${pct(k)}%</span></div>`).join('')}
  <h2 style="margin-top:36px">Distinktivat</h2><div class="badges">${BADGES.map(b=>{const on=b.f(S);return `<div class="badge ${on?'':'off'}" style="--c:${b.c}"><div class="sign">${esc(b.s)}</div><b>${b.n}</b><br><span class="muted">${b.d}</span></div>`}).join('')}</div>
  <div class="two" style="margin-top:36px"><div><h2>Aktiviteti i fundit</h2>${S.log.length?`<ul class="log">${S.log.slice(0,10).map(x=>`<li><span>${esc(x.w)}${x.x?` <b>+${x.x} XP</b>`:''}</span><time>${fmt(x.t)}</time></li>`).join('')}</ul>`:'<p class="muted">Ende asnjë aktivitet. Fillo mësimin e parë nga harta në faqen kryesore.</p>'}</div>
- <div><h2>Profili i të mësuarit</h2><p class="muted small" style="margin-top:0">Përdoret për shpjegimet e personalizuara dhe tutorin.</p><form id="profF">
+ <div><h2>Profili i të mësuarit</h2><p class="muted small" style="margin-top:0">Përdoret për shpjegimet e personalizuara.</p><form id="profF">
  <div class="field"><label for="pName">Emri</label><input id="pName" value="${esc(S.prof.name)}" autocomplete="given-name"></div>
  <div class="field"><label for="pLvl">Niveli</label><select id="pLvl">${[['fillestar','Fillestar'],['mesatar','Mesatar'],['avancuar','I avancuar']].map(x=>`<option value="${x[0]}" ${S.prof.lvl===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div>
  <div class="field"><label for="pSt">Si mëson më mirë</label><select id="pSt">${[['shembuj','Me shembuj kodi'],['analogji','Me analogji'],['hapa','Hap pas hapi']].map(x=>`<option value="${x[0]}" ${S.prof.style===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></div>
@@ -373,7 +358,6 @@ function bindProgress(){
 function render(){
  const h=location.hash.slice(1)||'kreu',l=L.find(x=>x.id===h),app=$('#app');
  document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',!!(a.dataset.r===h||(l&&a.dataset.r==='kurset'))));
- if(tAbort){tAbort.abort();tAbort=null}
  if(l){app.innerHTML=lesson(l);bindLesson(l);document.title=l.title+' – CodePath'}
  else if(h==='kurset'){app.innerHTML=courses();document.title='Kurset – CodePath'}
  else if(h==='teste'){app.innerHTML=quizHome();document.title='Teste – CodePath'}
@@ -383,10 +367,4 @@ function render(){
 $('#app').addEventListener('click',e=>{const q=e.target.closest('[data-q]');if(q){startQuiz(q.dataset.q);$('#qzBox').scrollIntoView({behavior:'smooth',block:'start'});return}const o=e.target.closest('.opt');if(o){answer(+o.dataset.o);return}if(e.target.id==='qNext'){qz.i++;drawQ()}});
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 render();
-
-/* ---------- SYNC (account storage) ---------- */
-(async()=>{try{if(!window.claude||!claude.use)return;const [db,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!db||!u)return;const id=await u.id();if(!id)return;
- const ref=db.doc('data/users/'+id+'/progress');const to=setTimeout(()=>setSync('Llogaria nuk u arrit ende — progresi ruhet në këtë shfletues.'),10000);
- const snap=await ref.get();clearTimeout(to);if(snap.exists){S=merge(snap.data(),S)}dbRef=ref;setSync('Progresi ruhet në llogarinë tënde dhe të ndjek në çdo pajisje.');await pushDb();
- const h=location.hash.slice(1);if(!L.find(x=>x.id===h))render();else save()}catch(e){}})();
 }
